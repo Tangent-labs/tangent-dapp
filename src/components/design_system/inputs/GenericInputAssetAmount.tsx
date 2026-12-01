@@ -1,12 +1,10 @@
 "use client"
 
-import { MaxButton } from "./MaxButton"
 import { SliderInput } from "./SliderInput"
 import { formatUnits, parseUnits } from "viem"
-import { BorderPanel } from "../structure/border_panel"
 import { AssetDataPriced, CollateralInfo } from "@/types"
 import { cn, PERCENTAGE_INPUT_AMOUNT } from "@/lib/utils"
-import { IconThunder, IconWallet } from "@/components/icons"
+import { IconThunder } from "@/components/icons"
 import { useAutoGrowInputWidth } from "@/hooks/useAutoGrowInputWidth"
 import { ReactNode, useEffect, useMemo, useRef, useState } from "react"
 import { formatBigIntFloor, formatDollar } from "@/lib/number_formatter"
@@ -186,9 +184,9 @@ export function GenericInputAssetAmount({
   // HANDLE SLIDER CHANGE
   // Updates input value and calls parent callback when slider moves
   // ---------------------------
-  const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const percentage = Number(e.target.value)
+  const handleSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => applyPercentage(Number(e.target.value))
 
+  const applyPercentage = (percentage: number) => {
     // Immediate visual update
     setSliderPercentage(percentage)
 
@@ -244,93 +242,90 @@ export function GenericInputAssetAmount({
     inputRef.current?.focus()
   }
 
+  const isMultiplier = isSliderDisplay && sliderUnit === "x"
   return (
-    <BorderPanel
-      className={cn(
-        isLoading ? "shimmer" : "",
-        disabled
-          ? "bg-panel-disabled"
-          : cn(
-              "cursor-text bg-white bg-opacity-[3%] ease-out",
-              "focus-within:border-[--tgt-button-active] focus-within:shadow-[0_0_6px_1px_var(--tgt-button-active)]",
-              "hover:bg-white/[0.08] [&:has(.no-parent-hover:hover)]:!bg-white/[0.03] [&:has(.no-parent-hover:hover)]:!shadow-none"
-            ),
-        "flex flex-col p-2.5 transition-all duration-200"
-      )}
+    <div
       onClick={handlePanelClick}
-    >
-      {displayBalance || slippageInput ? (
-        <div className="flex w-full select-none items-center justify-between">
-          <div className="text-sm text-subtitle">{label}</div>
-          <div className="flex items-center justify-center gap-1 text-xs text-subtitle">
-            {displayBalance ? (
-              <>
-                <div> {formatBigIntFloor(maxWeiValue, asset?.decimals || 18, 2)}</div>
-                <IconWallet className="w-3"></IconWallet>
-              </>
-            ) : (
-              <div className="stop-focus no-parent-hover">{slippageInput}</div>
-            )}
-          </div>
-        </div>
-      ) : (
-        <div className="select-none text-sm text-subtitle">{label}</div>
+      className={cn(
+        "flex flex-col rounded-xl border border-hairline p-4 transition-[border-color,opacity] duration-200",
+        disabled ? "cursor-not-allowed opacity-45" : "cursor-text bg-white/[0.04] focus-within:border-white/20 hover:border-white/[0.12]",
+        isLoading && "shimmer"
       )}
-
-      <div className="flex justify-between">
-        <div className="flex max-w-44 items-center justify-start gap-2">
-          <div className="relative inline-block w-full max-w-[250px]">
-            <span ref={inputSpanRef} className="invisible absolute whitespace-pre bg-transparent text-[24px] font-semibold" aria-hidden="true" />
-
-            <input
-              {...props}
-              lang="en"
-              disabled={isLoading || disabled}
-              type="text"
-              value={isLoading ? "-" : localDisplay}
-              placeholder="0.00"
-              onChange={handleInputChange}
-              onBlur={handleBlur}
-              className={cn(
-                "auto-grow",
-                "block w-full",
-                "bg-transparent text-left text-[24px] font-semibold",
-                "placeholder:text-left placeholder:text-gray-400",
-                "focus:outline-none",
-                "truncate"
-              )}
-              ref={inputRef}
-              step="any"
-              inputMode="decimal"
-            />
-          </div>
-
-          <div className="select-none text-xs text-subtitle">{isLoading ? "($-)" : dollarDepositDisplay}</div>
-        </div>
-
-        <div className="stop-focus flex select-none items-center justify-center gap-2">
-          <div className="flex gap-1">{isZapping && <IconThunder className="h-auto w-[8px] text-row-tonic" />}</div>
-          <div className="no-parent-hover order-1 rounded-[10px] lg:order-2">{depositSelect}</div>
-        </div>
-      </div>
-
-      <div className="mt-1 flex w-full items-center gap-2">
-        {isSliderDisplay && (
-          <div className="group flex w-full flex-col">
-            <SliderInput
-              disabled={disabled}
-              value={sliderPercentage}
-              handleSliderChange={handleSliderChange}
-              legendValues={sliderLegendValues}
-              startEndRange={sliderStartEndRange}
-              unit={sliderUnit as "%" | "x"}
-            />
-          </div>
+    >
+      <div className="flex select-none items-center justify-between gap-2 text-xs text-ink-2">
+        <span>{label}</span>
+        {displayBalance ? (
+          <span className="text-ink-3">Balance {formatBigIntFloor(maxWeiValue, asset?.decimals || 18, 2)}</span>
+        ) : (
+          slippageInput && <span className="stop-focus no-parent-hover">{slippageInput}</span>
         )}
-        {isMaxButtonDisplay && <MaxButton className="stop-focus" onClick={() => handleMaxClick()} />}
       </div>
-
+      <div className="mt-1.5 flex items-center justify-between gap-3">
+        <span ref={inputSpanRef} className="invisible absolute whitespace-pre text-[28px] font-light" aria-hidden="true" />
+        <input
+          {...props}
+          lang="en"
+          disabled={isLoading || disabled}
+          type="text"
+          value={isLoading ? "-" : localDisplay}
+          placeholder="0.00"
+          onChange={handleInputChange}
+          onBlur={handleBlur}
+          className="w-full min-w-0 bg-transparent text-[28px] font-light tabular-nums tracking-[-0.02em] placeholder:text-ink-3 focus:outline-none disabled:cursor-not-allowed"
+          ref={inputRef}
+          step="any"
+          inputMode="decimal"
+        />
+        <div className="stop-focus no-parent-hover flex shrink-0 items-center gap-2">
+          {isZapping && <IconThunder className="h-auto w-[8px] text-action" />}
+          {depositSelect}
+        </div>
+      </div>
+      <div className="mt-2 flex items-center justify-between gap-2">
+        <span className="select-none text-xs tabular-nums text-ink-3">{isLoading ? "$-" : dollarDepositDisplay.slice(1, -1)}</span>
+        {!isMultiplier && (isSliderDisplay || isMaxButtonDisplay) && (
+          <span className="stop-focus flex gap-1.5 md:gap-1">
+            {isSliderDisplay &&
+              [25, 50, 75].map((pct) => (
+                <button
+                  key={pct}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => applyPercentage(pct)}
+                  className={cn(
+                    "h-8 rounded-md px-3 text-[12px] transition-colors md:h-auto md:px-2 md:py-0.5 md:text-[11px]",
+                    Math.round(sliderPercentage) === pct ? "bg-white/[0.12] text-white" : "bg-white/[0.07] text-ink-2 hover:text-white"
+                  )}
+                >
+                  {pct}%
+                </button>
+              ))}
+            {isMaxButtonDisplay && (
+              <button
+                type="button"
+                disabled={disabled}
+                onClick={handleMaxClick}
+                className="h-8 rounded-md bg-white/[0.07] px-3 text-[12px] text-ink-2 transition-colors hover:text-white md:h-auto md:px-2 md:py-0.5 md:text-[11px]"
+              >
+                Max
+              </button>
+            )}
+          </span>
+        )}
+      </div>
+      {isMultiplier && (
+        <div className="stop-focus mt-3">
+          <SliderInput
+            disabled={disabled}
+            value={sliderPercentage}
+            handleSliderChange={handleSliderChange}
+            legendValues={sliderLegendValues}
+            startEndRange={sliderStartEndRange}
+            unit={sliderUnit as "%" | "x"}
+          />
+        </div>
+      )}
       {bottomPart}
-    </BorderPanel>
+    </div>
   )
 }

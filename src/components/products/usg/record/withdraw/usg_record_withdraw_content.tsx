@@ -70,7 +70,8 @@ export default function USGWithdrawContent() {
 
   if (collateralInfo) {
     assetSelectElement =
-      marketData?.constants?.receipt !== zeroAddress ? (
+      // V2: nothing to pick until the balances are loaded, so the collateral shows with its logo instead of an empty menu
+      marketData?.constants?.receipt !== zeroAddress && !!depositAssetOptions.length ? (
         <InputSelect
           className="w-full"
           template={WithdrawAssetSelectTemplate}
@@ -88,7 +89,7 @@ export default function USGWithdrawContent() {
       <div className="flex flex-col gap-1.5">
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-semibold md:text-xl">Withdraw collateral</span>
+            <span className="h-px w-px shrink-0 overflow-hidden whitespace-nowrap [clip-path:inset(50%)]">Withdraw collateral</span>
             <span className="text-xs text-subtitle">
               Max: {formatBigInt(maxWithdrawable, 18, 3)} {selectedAsset}
             </span>

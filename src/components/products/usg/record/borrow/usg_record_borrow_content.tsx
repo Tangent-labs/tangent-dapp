@@ -21,7 +21,7 @@ export default function USGRecordBorrowContent() {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-semibold md:text-xl">Borrow USG</span>
+        <span className="h-px w-px shrink-0 overflow-hidden whitespace-nowrap [clip-path:inset(50%)]">Borrow USG</span>
         <span className="text-xs text-subtitle"> Max: {formatBigInt(maxBorrowableValue, 18, 3)} USG</span>
       </div>
 

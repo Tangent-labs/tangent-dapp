@@ -1,6 +1,5 @@
 "use client"
 
-import { UI_V2 } from "@/v2/ui"
 import { useResolvedTheme } from "./use-appearance"
 
 /**
@@ -59,5 +58,5 @@ export const hasWhiteEdge = (src: string) => WHITE_EDGE.has(src)
 /** The logo to show for the theme on screen. */
 export function useThemedLogo(src: string) {
   const theme = useResolvedTheme()
-  return UI_V2 && theme === "light" ? lightLogoSrc(src) : src
+  return theme === "light" ? lightLogoSrc(src) : src
 }

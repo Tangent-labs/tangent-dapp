@@ -9,7 +9,6 @@ import { GraphProtocolRevenues } from "./components/GraphProtocolRevenues"
 import { GraphProtocolVolumes } from "./components/GraphProtocolVolumes"
 import { GraphLpLiquidity } from "./components/GraphLpLiquidity"
 import { GraphCollateralsAndDebts } from "./components/GraphCollateralsAndDebts"
-import { UI_V2 } from "@/v2/ui"
 import { DashboardHeaderV2 } from "@/v2/dashboard/header"
 import { COLOR, SERIES } from "@/v2/theme/colors"
 
@@ -47,7 +46,7 @@ export const USGDashboardContent = () => {
 
   return (
     <div className="flex w-full flex-col items-start justify-start gap-5">
-      {UI_V2 && <DashboardHeaderV2 />}
+      <DashboardHeaderV2 />
       <div className="flex w-full flex-col gap-5 lg:flex-row">
         <GraphTokenPrice
           token="USG"
@@ -65,8 +64,8 @@ export const USGDashboardContent = () => {
           selectedTab={priceSelectedTabs.sUSG}
           data={priceHistory.sUSG}
           fetchPriceHistoryData={fetchPriceHistoryData}
-          accentColor={UI_V2 ? SERIES.violet : "#A3FF12"}
-          gradientStart={UI_V2 ? SERIES.violet : "#D9FB0B"}
+          accentColor={SERIES.violet}
+          gradientStart={SERIES.violet}
         />
       </div>
 
@@ -86,7 +85,7 @@ export const USGDashboardContent = () => {
 
       <div className="flex w-full flex-col gap-5 lg:flex-row">
         {/* USG Collaterals & Market debts */}
-        {(UI_V2 || userData) && <GraphCollateralsAndDebts userData={userData ?? undefined} marketTVLMaxValue={marketTVLMaxValue} />}
+        <GraphCollateralsAndDebts userData={userData ?? undefined} marketTVLMaxValue={marketTVLMaxValue} />
 
         {/* PROTOCOL REVENUES */}
         <GraphProtocolRevenues

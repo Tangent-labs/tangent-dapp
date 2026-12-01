@@ -3,7 +3,6 @@
 import { cn } from "@/lib/utils"
 import { useEffect, useMemo, useRef, useState } from "react"
 import { formatDollar, formatNumber } from "@/lib/number_formatter"
-import { UI_V2 } from "@/v2/ui"
 import { useResolvedTheme } from "@/v2/theme/use-appearance"
 
 import {
@@ -178,15 +177,15 @@ export const CollateralGraph = ({ graphData, oraclePriceData, isPending, liquida
     const chartOptions: DeepPartial<TimeChartOptions> = {
       layout: {
         background: { color: "transparent" },
-        textColor: UI_V2 ? V2_CHART.text : "rgba(255,255,255,0.82)",
-        ...(UI_V2 ? { fontFamily: "var(--font-dm-sans), sans-serif", fontSize: 11, attributionLogo: false } : {}),
+        textColor: V2_CHART.text,
+        ...{ fontFamily: "var(--font-dm-sans), sans-serif", fontSize: 11, attributionLogo: false },
       },
       grid: {
-        vertLines: { color: UI_V2 ? "transparent" : "rgba(255,255,255,0.06)" },
-        horzLines: { color: UI_V2 ? V2_CHART.grid : "rgba(255,255,255,0.06)" },
+        vertLines: { color: "transparent" },
+        horzLines: { color: V2_CHART.grid },
       },
-      ...(UI_V2 ? { rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.1, bottom: 0.1 } } } : {}),
-      ...(UI_V2 ? {} : { rightPriceScale: { scaleMargins: { top: 0.1, bottom: 0.1 } } }),
+      ...{ rightPriceScale: { borderVisible: false, scaleMargins: { top: 0.1, bottom: 0.1 } } },
+      ...{},
       timeScale: {
         borderVisible: false,
         rightOffset: 2,
@@ -203,8 +202,8 @@ export const CollateralGraph = ({ graphData, oraclePriceData, isPending, liquida
     const chart = createChart(containerRef.current, chartOptions)
     chartRef.current = chart
 
-    const up = UI_V2 ? V2_CHART.up : "#26a69a"
-    const down = UI_V2 ? V2_CHART.down : "#ef5350"
+    const up = V2_CHART.up
+    const down = V2_CHART.down
     const seriesOptions: DeepPartial<CandlestickSeriesOptions> = {
       upColor: up,
       downColor: down,
@@ -219,7 +218,7 @@ export const CollateralGraph = ({ graphData, oraclePriceData, isPending, liquida
     seriesRef.current = series
 
     const oracleSeriesOptions: DeepPartial<LineSeriesOptions> = {
-      color: UI_V2 ? V2_CHART.oracle : "#3b82f6",
+      color: V2_CHART.oracle,
       lineWidth: 2,
       crosshairMarkerVisible: true,
       lastValueVisible: false,
@@ -250,7 +249,6 @@ export const CollateralGraph = ({ graphData, oraclePriceData, isPending, liquida
   }, []) // eslint-disable-line react-hooks/exhaustive-deps -- built once; the theme colours are re-applied below
 
   useEffect(() => {
-    if (!UI_V2) return
     chartRef.current?.applyOptions({ layout: { textColor: V2_CHART.text }, grid: { horzLines: { color: V2_CHART.grid } } })
     seriesRef.current?.applyOptions({
       upColor: V2_CHART.up,
@@ -341,12 +339,12 @@ export const CollateralGraph = ({ graphData, oraclePriceData, isPending, liquida
     if (!series) return
 
     // V2: no loan means no liquidation price, so the line and its "$0" label are not drawn
-    const hasLiquidation = !UI_V2 || liquidationPriceNumber > 0
+    const hasLiquidation = liquidationPriceNumber > 0
     const options: Partial<PriceLineOptions> = {
       price: liquidationPriceNumber,
-      color: UI_V2 ? V2_CHART.liquidation : "#ff0300",
+      color: V2_CHART.liquidation,
       lineWidth: 1,
-      lineStyle: UI_V2 ? LineStyle.Dashed : LineStyle.Dotted,
+      lineStyle: LineStyle.Dashed,
       lineVisible: hasLiquidation,
       axisLabelVisible: hasLiquidation,
       title: hasLiquidation ? `Liquidation price` : "",
@@ -435,19 +433,19 @@ export const CollateralGraph = ({ graphData, oraclePriceData, isPending, liquida
   }, [liquidationPriceNumber, isPending, graphData?.data?.length, lastVisibleOracleValue, fitRequest])
 
   return (
-    <div ref={chartShellRef} className={cn("relative min-h-80 w-full", UI_V2 ? "rounded-xl" : "rounded-[10px] bg-[#0a0a0a] ring-1 ring-white/5")}>
+    <div ref={chartShellRef} className={cn("relative min-h-80 w-full", "rounded-xl")}>
       <div ref={containerRef} className={cn("absolute inset-0", isPending && "animate-pulse")} />
 
       {oracleLabelTop !== null && !isPending && (
         <div
-          className={cn("absolute right-2 z-10 px-1 py-0.5 text-xs text-on-fill", UI_V2 ? "rounded bg-action-fill tabular-nums" : "rounded-[2px] bg-[#3b82f6]")}
+          className={cn("absolute right-2 z-10 px-1 py-0.5 text-xs text-on-fill", "rounded bg-action-fill tabular-nums")}
           style={{ top: `${oracleLabelTop}px` }}
         >
           Oracle ${(lastVisibleOracleValue || 0).toFixed(5)}
         </div>
       )}
 
-      {showBackupBadge && !isPending && UI_V2 && liquidationPriceNumber > 0 && (
+      {showBackupBadge && !isPending && liquidationPriceNumber > 0 && (
         <button
           type="button"
           onClick={() => {
@@ -466,12 +464,12 @@ export const CollateralGraph = ({ graphData, oraclePriceData, isPending, liquida
           <span className="text-ink-3">{isAboveView ? "↑" : "↓"}</span>
         </button>
       )}
-      {showBackupBadge && !isPending && !UI_V2 && (
+      {showBackupBadge && !isPending && false && (
         <div className={cn("absolute right-2 z-10 rounded-[2px] bg-[#ff0300] px-1 py-0.5 text-xs text-white", isAboveView ? "top-2" : "bottom-2")}>
           Liquidation price ${formatNumber(liquidationPriceNumber, 3)}
         </div>
       )}
-      {UI_V2 && fitLiquidation && !isPending && (
+      {fitLiquidation && !isPending && (
         <button
           type="button"
           onClick={() => setFitRequest(0)}

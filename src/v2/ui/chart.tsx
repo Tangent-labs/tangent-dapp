@@ -7,7 +7,7 @@ import { COLOR } from "@/v2/theme/colors"
 
 /**
  * V2 chart kit (Aave Pro Insights and the Mebius chart rules): presentation only.
- * The live graph components keep their data, ranges and recharts setup; under UI_V2 they swap in these pieces.
+ * The live graph components keep their data, ranges and recharts setup and use these pieces.
  */
 
 /** Hover cursor: a solid hairline (Aave Pro), not a bright 2px rule. */

@@ -30,7 +30,7 @@ const readCollapsed = () => localStorage.getItem(KEY) === "1"
 
 /**
  * V2 app shell: collapsible sidebar (desktop), drawer (mobile), sticky top bar with TVL and the live wallet control.
- * Replaces MenuBarFeature + Footer when UI_V2 is on; every destination and number comes from the live routes and RootContext.
+ * Replaces MenuBarFeature + Footer outside /predeposit; every destination and number comes from the live routes and RootContext.
  */
 export function ShellV2({ children }: { children: ReactNode }) {
   const path = usePathname()

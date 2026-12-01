@@ -48,7 +48,7 @@ export function ClaimAirdropPageV2() {
   return (
     <div className="w-full pb-20 pt-2 font-sans">
       <h1 className="text-[32px] font-semibold tracking-[-0.02em]">Airdrop</h1>
-      <p className="mt-1 text-[14px] text-ink-2">Check and claim your TAN allocation.</p>
+      <p className="mt-1 text-[14px] text-ink-2">Check your TAN allocation (snapshot from Nov. 20)</p>
 
       <div className="v2-kpis mt-8 flex flex-wrap items-stretch gap-y-4">
         <div className="min-w-[260px] flex-[1.6] pr-8">
@@ -190,23 +190,25 @@ export function ClaimAirdropPageV2() {
 
       {!isLoading && hasAllocation && (
         <div className="mt-10 grid grid-cols-1 items-start gap-4 lg:grid-cols-2">
-          {allocations
-            .filter((a) => a.amount > 0)
-            .map((a) => (
-              <Panel key={a.id} id={a.id} label={isClaimed ? "Claimed" : "Allocation"} amount={a.amount}>
-                {a.sections.map((s) => (
-                  <div key={s.title} className="space-y-2">
-                    <div className="flex items-baseline gap-2 whitespace-nowrap">
-                      <span className="text-[13px] font-semibold">{s.title}</span>
-                      {s.pool !== undefined && <span className="text-xs text-ink-3">Pool {formatTan(s.pool)} TAN</span>}
-                      <span className="ml-auto text-[13px] font-semibold tabular-nums">{formatTan(s.amount)}</span>
-                      <span className="text-xs text-ink-3">TAN</span>
+          {balanceColumns(allocations.filter((a) => a.amount > 0)).map((col, ci) => (
+            <div key={ci} className="flex min-w-0 flex-col gap-4">
+              {col.map((a) => (
+                <Panel key={a.id} id={a.id} label={isClaimed ? "Claimed" : "Allocation"} amount={a.amount}>
+                  {a.sections.map((s) => (
+                    <div key={s.title} className="space-y-2">
+                      <div className="flex items-baseline gap-2 whitespace-nowrap">
+                        <span className="text-[13px] font-semibold">{s.title}</span>
+                        {s.pool !== undefined && <span className="text-xs text-ink-3">Pool {formatTan(s.pool)} TAN</span>}
+                        <span className="ml-auto text-[13px] font-semibold tabular-nums">{formatTan(s.amount)}</span>
+                        <span className="text-xs text-ink-3">TAN</span>
+                      </div>
+                      <Tiles tiles={s.tiles} />
                     </div>
-                    <Tiles tiles={s.tiles} />
-                  </div>
-                ))}
-              </Panel>
-            ))}
+                  ))}
+                </Panel>
+              ))}
+            </div>
+          ))}
         </div>
       )}
 
@@ -225,6 +227,26 @@ export function ClaimAirdropPageV2() {
       )}
     </div>
   )
+}
+
+/**
+ * Split the allocation cards into two columns of similar height, keeping their order inside each column: the tall
+ * card (most tiles) gets a column of its own and the short ones stack in the other, so no empty hole is left.
+ * On phones the columns simply follow each other.
+ */
+function balanceColumns<T extends { sections: { tiles: unknown[] }[] }>(items: T[]): T[][] {
+  const weight = (a: T) => a.sections.reduce((n, s) => n + 1 + Math.ceil(s.tiles.length / 3), 1)
+  const cols: [T[], T[]] = [[], []]
+  const h = [0, 0]
+  for (const a of [...items].sort((x, y) => weight(y) - weight(x))) {
+    const c = h[0] <= h[1] ? 0 : 1
+    cols[c].push(a)
+    h[c] += weight(a)
+  }
+  // keep the page order inside each column, and the column holding the first card on the left
+  const order = (a: T) => items.indexOf(a)
+  cols.forEach((c) => c.sort((x, y) => order(x) - order(y)))
+  return cols[0].length && cols[1].length && order(cols[1][0]) < order(cols[0][0]) ? [cols[1], cols[0]] : cols.filter((c) => c.length)
 }
 
 function Panel({ id, label, amount, children }: { id: AirdropCategoryId; label: string; amount: number; children: React.ReactNode }) {

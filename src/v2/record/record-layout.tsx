@@ -23,6 +23,9 @@ import { YourLoanV2 } from "./your-loan"
 import { MarketSwitcherV2 } from "./market-switcher"
 import { ActionSheet, MobileActionBar, useIsDesktop } from "@/v2/ui/mobile-action-bar"
 import { useRouter } from "next/navigation"
+import { TabSwap } from "./tab-swap"
+import { AprHover } from "@/v2/ui/apr-hover"
+import { AprSplit } from "@/v2/ui/apr-split"
 
 /**
  * V2 market page. Same data and pieces as USGRecordLayout (record context, feature tabs, chart, calculator, contracts, history),
@@ -54,6 +57,8 @@ export function RecordLayoutV2({ featureTabs, children }: { featureTabs: ReactNo
   const maxLevIndicator = listRow?.indicators.find((i) => i.key === "maxvapr")
   const maxLevNum = Number(maxLevIndicator?.value)
   const maxLev = Number.isFinite(maxLevNum) && maxLevIndicator ? `${maxLevNum.toFixed(2)}%` : undefined
+  // the live data uses a negative sentinel when a protocol has no projection
+  const hasProj = !!listRow && Number.isFinite(listRow.apr?.projected) && (listRow.apr.projected as number) >= 0
   const kind = fixed ? "FIR" : marketData?.constants?.irParams?.isHEC ? "HEC" : "LEC"
   // compact market bar once the page header scrolls under the top bar
   const headRef = useRef<HTMLDivElement>(null)
@@ -85,7 +90,9 @@ export function RecordLayoutV2({ featureTabs, children }: { featureTabs: ReactNo
     <>
       {featureTabs}
       <RiskNotice />
-      <div className="mt-4 flex flex-col gap-3">{children}</div>
+      <div className="mt-4">
+        <TabSwap>{children}</TabSwap>
+      </div>
     </>
   )
 
@@ -218,7 +225,32 @@ export function RecordLayoutV2({ featureTabs, children }: { featureTabs: ReactNo
               >
                 {/* stat strip: what decides a borrow, the yield first and biggest */}
                 <div className="v2-kpis flex items-stretch">
-                  <Stat loading={loading} label="Collateral vAPR" info={TERMS.vapr} value={`${currentTotalMarketApr?.toFixed(2)}%`} hero />
+                  {/* the yield with its projection, a split bar by source, and the per-source numbers on hover (list row data) */}
+                  <Stat
+                    loading={loading}
+                    label="Collateral vAPR"
+                    info={TERMS.vapr}
+                    value={`${currentTotalMarketApr?.toFixed(2)}%`}
+                    hero
+                    sub={hasProj ? "Proj. " + listRow!.apr.projected!.toFixed(2) + "%" : listRow ? "No projection" : undefined}
+                    wrap={(node) =>
+                      listRow ? (
+                        <AprHover
+                          name={name ?? ""}
+                          logoKey={collateralInfo?.logoKey}
+                          current={currentTotalMarketApr}
+                          projected={listRow.apr.projected}
+                          currentDetails={listRow.currentAPRDetails}
+                          projectedDetails={listRow.projectedAPRDetails}
+                        >
+                          {node}
+                        </AprHover>
+                      ) : (
+                        node
+                      )
+                    }
+                    extra={<AprSplit details={listRow?.currentAPRDetails} className="mt-3" />}
+                  />
                   <Stat
                     loading={loading}
                     label="Borrow rate"
@@ -330,6 +362,8 @@ function Stat({
   warn,
   info,
   negative,
+  wrap,
+  extra,
 }: {
   loading?: boolean
   label: string
@@ -339,21 +373,30 @@ function Stat({
   warn?: boolean
   info?: string
   negative?: boolean
+  /** wraps the value (a hover with the details) */
+  wrap?: (node: ReactNode) => ReactNode
+  /** under the sub line */
+  extra?: ReactNode
 }) {
+  const valueNode = (
+    <div
+      className={cn(
+        "mt-1 whitespace-nowrap tabular-nums tracking-[-0.02em]",
+        hero ? "text-[48px] font-light leading-[1.05]" : warn ? "text-[20px] font-medium leading-[30px]" : "text-[24px] font-medium",
+        warn && "text-warning",
+        negative && "text-negative",
+        wrap && !loading && "cursor-help decoration-white/25 decoration-dotted underline-offset-[6px] hover:underline"
+      )}
+    >
+      {loading ? <span className={cn("v2-shimmer inline-block rounded-md align-middle", hero ? "h-11 w-32" : "h-6 w-20")} /> : <Roll value={value} />}
+    </div>
+  )
   return (
     <div className={hero ? "min-w-0 flex-[1.6] pr-8" : "min-w-0 flex-1 border-l border-divider px-6"}>
       <div className="text-xs text-ink-3">{info ? <Term info={info}>{label}</Term> : label}</div>
-      <div
-        className={cn(
-          "mt-1 whitespace-nowrap tabular-nums tracking-[-0.02em]",
-          hero ? "text-[48px] font-light leading-[1.05]" : warn ? "text-[20px] font-medium leading-[30px]" : "text-[24px] font-medium",
-          warn && "text-warning",
-          negative && "text-negative"
-        )}
-      >
-        {loading ? <span className={cn("v2-shimmer inline-block rounded-md align-middle", hero ? "h-11 w-32" : "h-6 w-20")} /> : <Roll value={value} />}
-      </div>
+      {wrap && !loading ? wrap(valueNode) : valueNode}
       {sub && (loading ? <div className="v2-shimmer mt-2 h-3 w-16 rounded" /> : <div className="mt-1.5 text-xs tabular-nums text-ink-2">{sub}</div>)}
+      {!loading && extra}
     </div>
   )
 }

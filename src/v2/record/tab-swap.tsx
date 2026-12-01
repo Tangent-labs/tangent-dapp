@@ -1,10 +1,12 @@
 "use client"
 
-import { ReactNode, useLayoutEffect, useRef, useState } from "react"
+import { ReactNode, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 
 const DURATION = 260
 const EASE = "cubic-bezier(0.22, 1, 0.36, 1)"
+/** a height change this soon after a tab switch is the new form arriving (the route can land a beat after the URL) */
+const SWITCH_WINDOW = 2000
 
 /**
  * Wraps the market form so switching action tabs (Deposit & borrow, Deposit, Repay…) reads as one motion:
@@ -13,45 +15,39 @@ const EASE = "cubic-bezier(0.22, 1, 0.36, 1)"
  */
 export function TabSwap({ children }: { children: ReactNode }) {
   const tab = usePathname().split("/").pop() ?? ""
-  const outer = useRef<HTMLDivElement>(null)
   const inner = useRef<HTMLDivElement>(null)
-  const lastHeight = useRef(0)
-  const lastTab = useRef(tab)
+  const prevHeight = useRef(0)
+  const switchedAt = useRef(0)
+  const timer = useRef<number>(0)
   const [height, setHeight] = useState<number>()
 
-  // keep the height of the form on screen, so a switch knows where it starts from
+  useEffect(() => {
+    switchedAt.current = performance.now()
+  }, [tab])
+
+  // the inner wrapper is keyed by tab, so watch the current one; its height is compared with the last one seen
   useLayoutEffect(() => {
     const el = inner.current
     if (!el || typeof ResizeObserver === "undefined") return
     const ro = new ResizeObserver(() => {
-      if (height === undefined) lastHeight.current = el.offsetHeight
+      const next = el.offsetHeight
+      const prev = prevHeight.current
+      prevHeight.current = next
+      if (!prev || prev === next || performance.now() - switchedAt.current > SWITCH_WINDOW) return
+      // start from the old height, ease to the new one, then hand the height back to the content
+      setHeight(prev)
+      requestAnimationFrame(() => requestAnimationFrame(() => setHeight(next)))
+      window.clearTimeout(timer.current)
+      timer.current = window.setTimeout(() => setHeight(undefined), DURATION + 60)
     })
     ro.observe(el)
     return () => ro.disconnect()
-  }, [height])
-
-  useLayoutEffect(() => {
-    if (lastTab.current === tab) return
-    lastTab.current = tab
-    const from = lastHeight.current
-    const to = inner.current?.offsetHeight ?? from
-    if (!from || from === to) return
-    // start at the old height, then ease to the new one on the next frame
-    setHeight(from)
-    const raf = requestAnimationFrame(() => setHeight(to))
-    const done = window.setTimeout(() => {
-      setHeight(undefined)
-      lastHeight.current = inner.current?.offsetHeight ?? to
-    }, DURATION + 40)
-    return () => {
-      cancelAnimationFrame(raf)
-      window.clearTimeout(done)
-    }
   }, [tab])
+
+  useEffect(() => () => window.clearTimeout(timer.current), [])
 
   return (
     <div
-      ref={outer}
       className={`transition-[height] motion-reduce:transition-none ${height === undefined ? "" : "overflow-hidden"}`}
       style={{ height, transitionDuration: `${DURATION}ms`, transitionTimingFunction: EASE }}
     >

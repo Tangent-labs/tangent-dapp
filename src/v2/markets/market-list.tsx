@@ -6,7 +6,7 @@ import Link from "next/link"
 import { ReactNode, useMemo, useState } from "react"
 import { formatUnits } from "viem"
 import { AnimatePresence, motion } from "framer-motion"
-import { ChevronDown, ChevronRight, HeartPulse, LayoutGrid, List, Pause, Search, SlidersHorizontal, TriangleAlert, Wallet } from "lucide-react"
+import { ArrowUpRight, ChevronDown, ChevronRight, HeartPulse, LayoutGrid, List, Pause, Search, SlidersHorizontal, TriangleAlert, Wallet } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { ListRowData } from "@/types"
 import { formatMillions } from "@/lib/number_formatter"
@@ -106,16 +106,14 @@ export function MarketListV2() {
         <div className="min-w-0">
           <h1 className="text-[32px] font-semibold tracking-[-0.02em]">Markets</h1>
           <p className="mt-1 text-[14px] text-ink-2">
-            Borrow USG against productive collateral.
-            {!loading &&
-              ` Markets hold $${formatMillions(globalData.globalTvl)} of collateral against ${formatMillions(globalData.globalDebt)} USG of debt.`}{" "}
+            Borrow USG against accepted collateral. Tangent features three kinds of markets.{" "}
             <Link
               href="https://docs.tangent.finance/docs/usg/overview_usg#markets%E2%80%8B"
               target="_blank"
               rel="noopener noreferrer"
-              className="text-white underline decoration-white/25 underline-offset-4 hover:decoration-white"
+              className="inline-flex items-center gap-0.5 text-white underline decoration-white/25 underline-offset-4 hover:decoration-white"
             >
-              HEC, LEC and FIR explained
+              Learn more about HEC, LEC, and FIR markets <ArrowUpRight className="h-3.5 w-3.5" strokeWidth={1.75} />
             </Link>
           </p>
         </div>

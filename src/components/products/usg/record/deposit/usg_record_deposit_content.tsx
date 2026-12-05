@@ -63,7 +63,9 @@ export default function USGDepositContent() {
   return (
     <div className="flex flex-col gap-1.5">
       <div className="flex w-full items-center justify-between gap-2">
-        <span className="text-sm font-semibold md:text-xl">Deposit {collateralInfo.symbol?.replaceAll("-", "/")}</span>
+        <span className="h-px w-px shrink-0 overflow-hidden whitespace-nowrap [clip-path:inset(50%)]">
+          Deposit {collateralInfo.symbol?.replaceAll("-", "/")}
+        </span>
         <span className="text-xs text-subtitle">{maxDepositString}</span>
       </div>
 
@@ -104,7 +106,7 @@ export default function USGDepositContent() {
           }}
           asset={collateralInfo}
           isLoading={isZapLoading}
-          label={"You buy and deposit"}
+          label="You buy and deposit"
           depositSelect={<StaticCardAssetInput assetName={collateralInfo.name} logoKey={collateralInfo.logoKey} />}
           bottomPart={
             <div className="flex select-none gap-2 text-xs text-subtitle">
@@ -122,7 +124,7 @@ export default function USGDepositContent() {
       {isDepositAndBorrow && (
         <div className="flex flex-col gap-1">
           <div className="flex items-end justify-between">
-            <span className="text-sm font-semibold md:text-xl">Borrow USG</span>
+            <span className="h-px w-px shrink-0 overflow-hidden whitespace-nowrap [clip-path:inset(50%)]">Borrow USG</span>
             <span className="text-xs text-subtitle"> Max: {formatBigInt(maxBorrowableValue, 18, 2)} USG</span>
           </div>
           <GenericInputAssetAmount

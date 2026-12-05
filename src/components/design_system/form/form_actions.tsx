@@ -34,7 +34,9 @@ export default function FormButtons({
 
   const isApproveNeeded = !!actions.handleApprove && formState?.haveToApprove
 
-  const label = isApproveNeeded ? labelApprove : labelProcess
+  const blockedBy = formState?.errors?.find((e) => e?.key !== "no-wallet")
+  const label =
+    blockedBy && !isApproveNeeded ? (blockedBy.key === "empty-form" ? "Enter an amount" : blockedBy.title) : isApproveNeeded ? labelApprove : labelProcess
 
   const funcCalledOnClick = isApproveNeeded ? actions.handleApprove : actions.handleProcess
 

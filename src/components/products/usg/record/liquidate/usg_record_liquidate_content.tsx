@@ -59,7 +59,7 @@ export default function USGLiquidatePanel() {
     <div className="flex flex-col gap-1.5">
       <div className="flex flex-col gap-2">
         <div className="flex w-full items-center justify-between">
-          <span className="text-sm font-semibold md:text-xl">Liquidate</span>
+          <span className="h-px w-px shrink-0 overflow-hidden whitespace-nowrap [clip-path:inset(50%)]">Liquidate</span>
           <span className="text-xs text-subtitle">{maxLiquidateString}</span>
         </div>
 
@@ -91,7 +91,7 @@ export default function USGLiquidatePanel() {
         <Divider />
 
         <div className="flex w-full items-end justify-between">
-          <span className="text-sm font-semibold md:text-xl">Repay </span>
+          <span className="h-px w-px shrink-0 overflow-hidden whitespace-nowrap [clip-path:inset(50%)]">Repay </span>
           <span className="text-xs text-subtitle">Max: {formatBigInt(maxRepayable, 18, 2)} USG</span>
         </div>
 

@@ -21,7 +21,7 @@ import { getSwapAssetPrice } from "@/services/service_price"
 import MarketDetailsUI from "@/abi/USG/MarketDetailsUI.json"
 import { USG_CONTRACT, USGMarkets } from "../usg_repository"
 import GetBalancesAllowances from "@/abi/USG/GetBalancesAllowances.json"
-import { dappErrors } from "@/components/design_system/notifications/dap-errors"
+import { dappErrors } from "@/components/design_system/notifications/form-errors"
 import { executeApprove, executeChainViewUnique, waitForTransaction } from "@/services/service_rpc"
 import { Abi, Address, formatEther, formatUnits, Hex, parseEther, parseUnits, WalletClient, zeroAddress } from "viem"
 import { formatBigInt, formatBigIntAsNumber, formatBigIntFloor, formatDollar, formatDollarBigInt, formatNumber } from "@/lib/number_formatter"
@@ -296,7 +296,9 @@ export const computeHECvAPR = (currentTotalMarketApr: number, marketAprs: Market
 
   // Remove the RC currently live in production and apply the projected "price dependent" one.
   const projectedRC = Number(formatUnits(computeRewardsCut(parseUnits(price.toFixed(6), 18), rcParams), 5))
-  const totalCurrentAPR = base + (rewardsAPR / (1 - currentRC)) * (1 - projectedRC)
+  let totalCurrentAPR = base + (rewardsAPR / (1 - currentRC)) * (1 - projectedRC)
+  // currentRC of 1 (100% cut) or missing makes the un-cut division NaN/Infinity; BigInt() would throw.
+  if (!Number.isFinite(totalCurrentAPR)) totalCurrentAPR = Number.isFinite(currentTotalMarketApr) ? currentTotalMarketApr : 0
 
   return BigInt(Math.round(totalCurrentAPR * 10 ** 18)) / BigInt(100)
 }

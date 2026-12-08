@@ -157,11 +157,14 @@ export function FeatureTabsV2({
         {bar && (
           <span
             aria-hidden
-            className={cn(
-              "pointer-events-none absolute bottom-0 left-0 h-[3px] rounded-full bg-white md:h-0.5",
-              bar.animate && "transition-[transform,width] duration-200 ease-out"
-            )}
-            style={{ width: Math.round(bar.w), transform: `translate3d(${Math.round(bar.x)}px, 0, 0)` }}
+            className={cn("pointer-events-none absolute bottom-0 left-0 h-[3px] rounded-full bg-white md:h-0.5", bar.animate && "transition-[transform,width]")}
+            style={{
+              width: Math.round(bar.w),
+              transform: `translate3d(${Math.round(bar.x)}px, 0, 0)`,
+              // glides a little longer, decelerating into place
+              transitionDuration: "260ms",
+              transitionTimingFunction: "cubic-bezier(0.22, 1, 0.36, 1)",
+            }}
           />
         )}
       </div>

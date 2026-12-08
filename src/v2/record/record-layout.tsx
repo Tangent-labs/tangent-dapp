@@ -49,8 +49,11 @@ export function RecordLayoutV2({ featureTabs, children }: { featureTabs: ReactNo
   const borrowed = parseFloat(String(marketDisplayData?.borrowed ?? "0").replace(/,/g, ""))
   const cap = parseFloat(String(marketDisplayData?.cap ?? "0").replace(/,/g, ""))
   const capRatio = cap > 0 ? Math.min(1, borrowed / cap) : 0
-  // until the market data arrives the context reports zeros: show skeletons, never "0 USG cap"
-  const loading = !marketData || !(cap > 0)
+  // skeletons until the on-chain market data arrives (the display data reads "-" before that)
+  const loading = !marketData
+  // a deprecated market has a zero debt cap: borrowing is closed for good, so no capacity percentage
+  const closed = !loading && !(cap > 0)
+  const capacityLabel = closed ? "Closed" : maxBorrowCapReached ? "100%" : Math.round(capRatio * 100) + "%"
   // same "Max lev. vAPR" indicator as the live market list row
   const { displayRows } = useUSGMaketListContext()
   const listRow = displayRows?.find((row) => row.address?.toLowerCase() === marketInfo?.marketAddress?.toLowerCase())
@@ -120,7 +123,9 @@ export function RecordLayoutV2({ featureTabs, children }: { featureTabs: ReactNo
                 )}
               </div>
               <p className={cn("mt-2 text-[14px] text-ink-2", loading && "v2-shimmer h-5 w-72 max-w-full rounded-md text-transparent")}>
-                {maxBorrowCapReached
+                {closed
+                  ? "Deprecated market: borrowing is closed. Open positions can still be repaid and withdrawn."
+                  : maxBorrowCapReached
                   ? `Borrow cap reached: ${formatMillions(marketDisplayData?.borrowed)} of ${formatMillions(marketDisplayData?.cap)} USG borrowed. Deposits stay open, and borrowing reopens as debt is repaid.`
                   : `${formatMillions(marketDisplayData?.available)} USG left to borrow out of a ${formatMillions(marketDisplayData?.cap)} USG cap.`}
               </p>
@@ -133,7 +138,7 @@ export function RecordLayoutV2({ featureTabs, children }: { featureTabs: ReactNo
                   ["TVL", "$" + formatMillions(marketDisplayData?.tvlDollar), "Collateral deposited", undefined],
                   [
                     "Capacity",
-                    maxBorrowCapReached ? "100%" : Math.round(capRatio * 100) + "%",
+                    capacityLabel,
                     formatMillions(marketDisplayData?.borrowed) + " / " + formatMillions(marketDisplayData?.cap),
                     undefined,
                   ],
@@ -150,7 +155,7 @@ export function RecordLayoutV2({ featureTabs, children }: { featureTabs: ReactNo
                     <div
                       className={cn(
                         "mt-1 truncate text-[16px] font-medium tabular-nums xl:text-[18px]",
-                        l === "Capacity" && maxBorrowCapReached && "text-warning"
+                        l === "Capacity" && maxBorrowCapReached && !closed && "text-warning"
                       )}
                     >
                       {v}
@@ -180,7 +185,7 @@ export function RecordLayoutV2({ featureTabs, children }: { featureTabs: ReactNo
                   <Mini label="Collateral vAPR" short="vAPR" value={`${currentTotalMarketApr?.toFixed(2)}%`} />
                   <Mini label="Max lev. vAPR" value={maxLev} className="hidden md:flex" />
                   <Mini label="Borrow rate" short="Borrow" value={computedBorrowRate.current} />
-                  <Mini label="Capacity" value={maxBorrowCapReached ? "100%" : `${Math.round(capRatio * 100)}%`} className="hidden md:flex" />
+                  <Mini label="Capacity" value={capacityLabel} className="hidden md:flex" />
                 </motion.div>
               )}
             </AnimatePresence>

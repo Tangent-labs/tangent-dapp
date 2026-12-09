@@ -10,15 +10,16 @@ import { VoidTexture } from "@/v2/ui/void-texture"
 import { useRootContext } from "@/components/products/root/root_context"
 import { useUSGContext } from "@/components/products/usg/usg_context"
 import { TokenImage } from "@/components/design_system/structure/token_image"
+import { useUsgMonth } from "@/v2/ui/use-usg-month"
 
 /**
  * USG peg card for the sidebar. Reads only what the live app already loads:
- * RootContext.priceHistory.USG (price-history API, 1m on mount) for the month line, sUSGCurrentAPY, and USGsUSGMetrics for the spot price.
+ * the one-month USG price history (useUsgMonth, independent of the Analytics range) for the month line, sUSGCurrentAPY, and USGsUSGMetrics for the spot price.
  */
 function usePeg() {
-  const { priceHistory, sUSGCurrentAPY } = useRootContext()
+  const { sUSGCurrentAPY } = useRootContext()
   const { USGsUSGMetrics } = useUSGContext()
-  const points = priceHistory?.USG ?? []
+  const points = useUsgMonth()
   const spot = USGsUSGMetrics?.USGPrice ? Number(formatUnits(USGsUSGMetrics.USGPrice, 18)) : undefined
   // the spot oracle price first, so the sidebar shows the same price as the Markets page (both read the USG oracle);
   // the history only draws the month line and stands in until the spot price lands

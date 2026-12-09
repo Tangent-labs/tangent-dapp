@@ -11,6 +11,7 @@ import { cn } from "@/lib/utils"
 import { ListRowData } from "@/types"
 import { formatMillions } from "@/lib/number_formatter"
 import { useRootContext } from "@/components/products/root/root_context"
+import { useUsgMonth } from "@/v2/ui/use-usg-month"
 import { useUSGContext } from "@/components/products/usg/usg_context"
 import { useUSGMaketListContext } from "@/components/products/usg/list/usg_market_list_context"
 import { marketOptions, protocolOptions } from "@/components/products/usg/list/usg_market_controller"
@@ -67,7 +68,8 @@ export function MarketListV2() {
     filteredBy,
     setFilteredBy,
   } = useUSGMaketListContext()
-  const { sUSGCurrentAPY, priceHistory } = useRootContext()
+  const { sUSGCurrentAPY } = useRootContext()
+  const month = useUsgMonth()
   const { lpUserPoints, voteUserPoints } = useUSGContext()
   // same keys and directions as the live list headers (getSortedRows)
   const [sort, setSortState] = useState<{ key: string; dir: "asc" | "desc" }>({ key: "default", dir: "desc" })
@@ -138,7 +140,7 @@ export function MarketListV2() {
             )}
           </div>
           <div className="w-28 shrink-0">
-            <Sparkline values={(priceHistory?.USG ?? []).map((p) => p.uv)} height={40} reference={1} />
+            <Sparkline values={month.map((p) => p.uv)} height={40} reference={1} />
           </div>
         </div>
         <div className="mt-3 grid grid-cols-4 gap-2 border-t border-divider pt-3">
@@ -180,7 +182,7 @@ export function MarketListV2() {
               <span>Last month</span>
               <span>Peg $1.00</span>
             </div>
-            <Sparkline values={(priceHistory?.USG ?? []).map((p) => p.uv)} height={56} reference={1} />
+            <Sparkline values={month.map((p) => p.uv)} height={56} reference={1} />
           </div>
         </div>
         <div className="grid grid-cols-2 border-y border-hairline xl:border-y-0">

@@ -497,7 +497,7 @@ function Inline({ label, value }: { label: string; value: ReactNode }) {
 }
 
 /** Column header that sorts on click, like the live list: active column in white with its direction, definition on hover. */
-function SortHead({
+export function SortHead({
   k,
   sort,
   onSort,

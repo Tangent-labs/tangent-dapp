@@ -61,15 +61,21 @@ function useCurve(data: Array<{ price: number; vAPR: number }> | undefined, usgP
   }, [data, usgPrice])
 }
 
-export function VAPRCalculatorV2(p: VAPRCalculatorV2Props) {
+/** `flat`: no card around it, for a calculator that already sits inside one (portfolio rows). */
+export function VAPRCalculatorV2({ flat, ...p }: VAPRCalculatorV2Props & { flat?: boolean }) {
   const [open, setOpen] = useState(false)
   const net = p.metrics["Net vAPR"]
   const { rows, breakEven, today } = useCurve(p.chartData, p.usgPrice)
   const health = parseFloat(p.metrics["Health"])
 
   return (
-    <div className="rounded-2xl border border-hairline bg-surface">
-      <button type="button" onClick={() => setOpen(!open)} aria-expanded={open} className="flex w-full items-center gap-4 px-5 py-4 text-left">
+    <div className={flat ? "border-t border-divider" : "rounded-2xl border border-hairline bg-surface"}>
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        className={cn("flex w-full items-center gap-4 text-left", flat ? "py-4" : "px-5 py-4")}
+      >
         <span className="text-[15px] font-semibold">vAPR calculator</span>
         <span className="hidden text-[13px] text-ink-2 sm:inline">Net vAPR of a position across USG prices</span>
         <span className="ml-auto flex items-center gap-3">
@@ -90,7 +96,7 @@ export function VAPRCalculatorV2(p: VAPRCalculatorV2Props) {
             transition={{ height: { type: "spring", visualDuration: 0.35, bounce: 0.05 }, opacity: { duration: 0.2 } }}
             className="overflow-hidden"
           >
-            <div className="grid grid-cols-1 gap-6 border-t border-divider p-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+            <div className={cn("grid grid-cols-1 gap-6 lg:grid-cols-[260px_minmax(0,1fr)]", flat ? "pb-2 pt-1" : "border-t border-divider p-5")}>
               {/* left: the position you simulate */}
               <div className="flex flex-col gap-4">
                 <div className="flex items-center justify-between rounded-lg bg-white/[0.04] px-3 py-2.5">

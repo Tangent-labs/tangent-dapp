@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 import { formatMillions } from "@/lib/number_formatter"
 import { useRootContext } from "@/components/products/root/root_context"
 import { WalletConnexionContent } from "@/components/products/wallet/wallet_connexion_content"
-import { NAV, NavItem, SOCIALS, isItemActive } from "./nav"
+import { MORE, NAV, SOCIALS, TABS, isItemActive } from "./nav"
 import { PegCardV2, PegMiniV2 } from "./peg-card"
 
 const KEY = "tangent:sidebar-collapsed"
@@ -218,7 +218,7 @@ function TangentMark({ width = 14, height = 24 }: { width?: number; height?: num
 
 function Nav({ path, collapsed }: { path: string; collapsed: boolean }) {
   return (
-    <nav className="flex-1 overflow-y-auto overflow-x-hidden px-2.5">
+    <nav className="v2-scroll flex-1 overflow-y-auto overflow-x-hidden px-2.5">
       {NAV.map((g) => (
         <div key={g.group ?? "main"} className="mb-3">
           {g.group && (
@@ -289,10 +289,6 @@ function Socials() {
     </div>
   )
 }
-
-/** The four destinations people use most, one thumb away. Everything else lives in the More sheet. */
-const TABS: NavItem[] = NAV[0].items.slice(0, 4)
-const MORE = [{ group: NAV[0].group, items: NAV[0].items.slice(4) }, ...NAV.slice(1)]
 
 function MobileTabBar({ path, onMore, moreOpen }: { path: string; onMore: () => void; moreOpen: boolean }) {
   const inMore = MORE.some((g) => g.items.some((it) => isItemActive(it, path)))
